@@ -1,0 +1,2 @@
+# Arbeitsvertrag
+Offline, Linux, Standardbibliothek zuerst. Neue Funktionen inkrementell in isolierten Tests prüfen. Keine Produktivdaten, keine automatische Migration, kein Überschreiben und keine automatischen Aufträge. Ein Schreiber je Scope; vor Integration SHA und CI prüfen. Lokale Tests: `python3 -m unittest discover -s tests -v`. README/TODO/CHANGELOG bei jeder Iteration aktualisieren. Persönliche Endabnahme zuletzt.
