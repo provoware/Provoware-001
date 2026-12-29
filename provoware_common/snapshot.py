@@ -5,6 +5,8 @@ Keine Live-Datenbanken; kein Verzeichnis-Backup und keine Löschfunktion.
 """
 from __future__ import annotations
 
+import ctypes
+import errno
 import hashlib
 import os
 import stat
@@ -18,6 +20,36 @@ CHUNK = 1024 * 1024
 def _identity(st: os.stat_result) -> tuple:
     return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
 
+
+def _rename_noreplace(source: Path, target: Path) -> None:
+    """Linux atomic publication for filesystems without hardlinks.
+
+    Never emulate RENAME_NOREPLACE with an existence check + plain rename.
+    """
+    libc = ctypes.CDLL(None, use_errno=True)
+    rename = getattr(libc, "renameat2", None)
+    if rename is None:
+        raise OSError(errno.ENOTSUP, "Datenträger unterstützt keine sichere Veröffentlichung ohne Überschreiben", target)
+    rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+    rename.restype = ctypes.c_int
+    if rename(-100, os.fsencode(source), -100, os.fsencode(target), 1) != 0:
+        code = ctypes.get_errno()
+        if code in (errno.ENOSYS, errno.EINVAL, errno.EOPNOTSUPP):
+            raise OSError(code, "Datenträger unterstützt keine sichere Veröffentlichung ohne Überschreiben", target)
+        raise OSError(code, os.strerror(code), target)
+
+
+def _publish(source: Path, target: Path) -> None:
+    try:
+        os.link(source, target, follow_symlinks=False)
+    except OSError as exc:
+        # Some Linux mounts (e.g. FAT) do not implement hardlinks; only
+        # a kernel-enforced non-replacing rename is an acceptable fallback.
+        if exc.errno not in (errno.EOPNOTSUPP, errno.EPERM, errno.ENOSYS, errno.EMLINK):
+            raise
+        _rename_noreplace(source, target)
+    else:
+        source.unlink()
 
 def copy_verified(source: Path, target: Path, expected_sha256: str | None = None) -> str:
     """Publish a verified, durable copy without replacing an existing target.
@@ -52,9 +84,7 @@ def copy_verified(source: Path, target: Path, expected_sha256: str | None = None
             actual = hashlib.file_digest(check, "sha256").hexdigest()
         if actual != checksum or (expected_sha256 is not None and checksum != expected_sha256):
             raise ValueError("Prüfsumme stimmt nicht")
-        # link is atomic and refuses an occupied target; no replace fallback.
-        os.link(temp, target, follow_symlinks=False)
-        temp.unlink()
+        _publish(temp, target)
         temp = None
         directory = os.open(target.parent, os.O_DIRECTORY | os.O_RDONLY)
         try:

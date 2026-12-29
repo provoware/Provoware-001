@@ -18,3 +18,5 @@ Bestandsabgleich 23.12.2026:
 5. Endabnahme mit Kopien und Kubuntu/Wayland erst nach vollständigen CI-Gates.
 
 Der Pilot ist absichtlich begrenzt: kein Live-DB-Backup, keine adversarielle Absicherung bei gleichzeitig manipulierten Elternordnern, nur Metadaten-Index mit begrenzter Kandidatenmenge, keine persistente Annahme oder Ausführung einer Übergabe. Das sind offene Integrationskriterien, kein Produktions-PASS.
+
+**Folgepatch 29.12.2026:** Auf Dateisystemen ohne Hardlink nur kernelgeprüftes `renameat2(RENAME_NOREPLACE)` zulassen, nie Existenzprüfung plus normales Rename; beim fehlenden Support Abbruch. Test auf realem FAT32/exFAT bleibt offen. Root-Filter ist nun vor dem 10000-Kandidatenlimit im SQLite-Query, maximal 64 explizite Wurzeln; weiterhin Cache-Metadaten, keine Autorisierung/Vollständigkeitszusage.

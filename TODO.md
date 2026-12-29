@@ -9,3 +9,9 @@
 - [ ] P1: zunächst manuelle Übergaben DateiFinder→VideoBatch, dann Video Zoom Pro und Multi. Single Writer, sichere Empfänger-Freigabe, Duplikatschutz/Job-ID, Abbruch, journalisierte Wiederaufnahme; Tests mit echten, synthetischen Medien und isoliertem HOME.
 - [ ] P2: Naqya nur nach aufgehobenem Feature Freeze anschließen. Keine vorzeitige Ausweitung des Produktbereichs.
 - [ ] P1: CI, Paketierung, unabhängige Kubuntu-Abnahme zuletzt.
+
+## Folgeprüfung 29.12.2026
+- [x] Nr.46: Hardlink-Ausfall via exklusivem Linux renameat2, andernfalls sicherer Abbruch; Kollision und Cleanup isoliert getestet.
+- [x] Nr.52: Root-Filter vor Kandidatenlimit, maximal 64 Roots, gleichnamige Nachbarordner ausgeschlossen; 10001 fremde Einträge im Negativtest.
+- [ ] P0: reales FAT32-/exFAT-Medium, Dateigrößenlimit, fsync-/Stromausfallprüfung; kein Produktiv-PASS.
+- [ ] CI am endgültigen HEAD und projektgebundene Freigabeverträge; alle bisherigen P0-Integrationsbedingungen bleiben offen.
